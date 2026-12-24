@@ -1,0 +1,1 @@
+import{e as s}from"./MermaidFooter.astro_astro_type_script_index_0_lang.0XQZ53Gd.js";function f(n){const e=n.themeVariables,o=new Set;if(typeof e!="object"||e===null)return o;for(const[r,t]of Object.entries(e))typeof t=="string"&&s(t)!==void 0&&o.add(r);return o}export{f as a};

@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar class="astro-3w7e32gp"> <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Architecture | libsig</title><link rel="canonical" href="https://libsig.dev/docs/architecture/"/><link rel="sitemap" href="/sitemap-index.xml"/><link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v5.18.2"/><meta name="generator" content="Starlight v0.35.3"/><meta property="og:title" content="Architecture"/><meta property="og:type" content="article"/><meta property="og:url" content="https://libsig.dev/docs/architecture/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Runtime model, capsules, terminals, services, single-threaded vs multi-threaded execution, module layers, and diagnostics."/><meta property="og:site_name" content="libsig"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Runtime model, capsules, terminals, services, single-threaded vs multi-threaded execution, module layers, and diagnostics."/><meta name="theme-color" content="#090d14"/><script>
+	window.StarlightThemeProvider = (() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+		return {
+			updatePickers(theme = storedTheme || 'auto') {
+				document.querySelectorAll('starlight-theme-select').forEach((picker) => {
+					const select = picker.querySelector('select');
+					if (select) select.value = theme;
+					/** @type {HTMLTemplateElement | null} */
+					const tmpl = document.querySelector(`#theme-icons`);
+					const newIcon = tmpl && tmpl.content.querySelector('.' + theme);
+					if (newIcon) {
+						const oldIcon = picker.querySelector('svg.label-icon');
+						if (oldIcon) {
+							oldIcon.replaceChildren(...newIcon.cloneNode(true).childNodes);
+						}
+					}
+				});
+			},
+		};
+	})();
+</script><template id="theme-icons"><svg aria-hidden="true" class="light astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg aria-hidden="true" class="dark astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg aria-hidden="true" class="auto astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></template><link rel="stylesheet" href="/_astro/print.DNXP8c50.css" media="print"><link rel="stylesheet" href="/_astro/index.kGirUeni.css"><script type="module" src="/_astro/page.B1D-nYk3.js"></script></head> <body class="astro-3w7e32gp"> <a href="#_top" class="astro-ihgmjggf">Skip to content</a>  <div class="page sl-flex astro-jz5f7nlq"> <header class="header astro-jz5f7nlq"><div class="header astro-bnszfc2v"> <div class="title-wrapper sl-flex astro-bnszfc2v"> <a href="/" class="site-title sl-flex astro-bocbwe2y">  <img class="light:sl-hidden print:hidden astro-bocbwe2y" alt src="/_astro/logo.C5mc8xYw.svg" width="240" height="64"> <img class="dark:sl-hidden print:block astro-bocbwe2y" alt src="/_astro/logo-light.CjL25uwC.svg" width="240" height="64"> <span class="sr-only astro-bocbwe2y" translate="no"> libsig </span> </a>  </div> <div class="sl-flex print:hidden astro-bnszfc2v"> <site-search class="astro-bnszfc2v astro-gvugfi4i" data-translations="{&#34;placeholder&#34;:&#34;Search&#34;}"> <button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" class="astro-gvugfi4i"> <svg aria-hidden="true" class="astro-gvugfi4i astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg> <span class="sl-hidden md:sl-block astro-gvugfi4i" aria-hidden="true">Search</span> <kbd class="sl-hidden md:sl-flex astro-gvugfi4i" style="display: none;"> <kbd class="astro-gvugfi4i">Ctrl</kbd><kbd class="astro-gvugfi4i">K</kbd> </kbd> </button> <dialog style="padding:0" aria-label="Search" class="astro-gvugfi4i"> <div class="dialog-frame sl-flex astro-gvugfi4i">  <button data-close-modal class="sl-flex md:sl-hidden astro-gvugfi4i"> Cancel </button> <div class="search-container astro-gvugfi4i"> <div id="starlight__search" class="astro-gvugfi4i"></div> </div> </div> </dialog> </site-search>  <script>
+	(() => {
+		const openBtn = document.querySelector('button[data-open-modal]');
+		const shortcut = openBtn?.querySelector('kbd');
+		if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+		const platformKey = shortcut.querySelector('kbd');
+		if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+			platformKey.textContent = '⌘';
+			openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+		}
+		shortcut.style.display = '';
+	})();
+</script> <script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.qJnvca56.js"></script>   </div> <div class="sl-hidden md:sl-flex print:hidden right-group astro-bnszfc2v"> <div class="sl-flex social-icons astro-bnszfc2v"> <a href="https://github.com/libsig" rel="me" class="sl-flex astro-cacercw6"><span class="sr-only astro-cacercw6">GitHub</span><svg aria-hidden="true" class="astro-cacercw6 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a> </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-3hbpgcf3"> <span class="sr-only astro-3hbpgcf3">Select theme</span> <svg aria-hidden="true" class="icon label-icon astro-3hbpgcf3 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select autocomplete="off" class="astro-3hbpgcf3"> <option value="dark" class="astro-3hbpgcf3">Dark</option><option value="light" class="astro-3hbpgcf3">Light</option><option value="auto" selected class="astro-3hbpgcf3">Auto</option> </select> <svg aria-hidden="true" class="icon caret astro-3hbpgcf3 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script> <script type="module">const r="starlight-theme",o=e=>e==="auto"||e==="dark"||e==="light"?e:"auto",c=()=>o(typeof localStorage<"u"&&localStorage.getItem(r));function n(e){typeof localStorage<"u"&&localStorage.setItem(r,e==="light"||e==="dark"?e:"")}const l=()=>matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";function t(e){StarlightThemeProvider.updatePickers(e),document.documentElement.dataset.theme=e==="auto"?l():e,n(e)}matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{c()==="auto"&&t("auto")});class s extends HTMLElement{constructor(){super(),t(c()),this.querySelector("select")?.addEventListener("change",a=>{a.currentTarget instanceof HTMLSelectElement&&t(o(a.currentTarget.value))})}}customElements.define("starlight-theme-select",s);</script> <script type="module">class s extends HTMLElement{constructor(){super();const e=this.querySelector("select");e&&(e.addEventListener("change",t=>{t.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=t.currentTarget.value)}),window.addEventListener("pageshow",t=>{if(!t.persisted)return;const n=e.querySelector("option[selected]")?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}}customElements.define("starlight-lang-select",s);</script> </div> </div> </header> <nav class="sidebar print:hidden astro-jz5f7nlq" aria-label="Main"> <starlight-menu-button class="print:hidden astro-52qtwmon"> <button aria-expanded="false" aria-label="Menu" aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden astro-52qtwmon"> <svg aria-hidden="true" class="open-menu astro-52qtwmon astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg> <svg aria-hidden="true" class="close-menu astro-52qtwmon astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg> </button> </starlight-menu-button> <script type="module">class s extends HTMLElement{constructor(){super(),this.btn=this.querySelector("button"),this.btn.addEventListener("click",()=>this.toggleExpanded());const t=this.closest("nav");t&&t.addEventListener("keyup",e=>this.closeOnEscape(e))}setExpanded(t){this.setAttribute("aria-expanded",String(t)),document.body.toggleAttribute("data-mobile-menu-expanded",t)}toggleExpanded(){this.setExpanded(this.getAttribute("aria-expanded")!=="true")}closeOnEscape(t){t.code==="Escape"&&(this.setExpanded(!1),this.btn.focus())}}customElements.define("starlight-menu-button",s);</script>   <div id="starlight__sidebar" class="sidebar-pane astro-jz5f7nlq"> <div class="sidebar-content sl-flex astro-jz5f7nlq"> <sl-sidebar-state-persist data-hash="0jyx1ba" class="astro-qock6aps"> <script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script>  <ul class="top-level astro-ijwvu7av"> <li class="astro-ijwvu7av"> <a href="/docs/getting-started/" aria-current="false" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">Getting Started</span>  </a> </li><li class="astro-ijwvu7av"> <a href="/docs/architecture/" aria-current="page" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">Architecture</span>  </a> </li><li class="astro-ijwvu7av"> <a href="/docs/capsules/" aria-current="false" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">Capsules</span>  </a> </li><li class="astro-ijwvu7av"> <a href="/docs/configuration/" aria-current="false" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">Configuration</span>  </a> </li><li class="astro-ijwvu7av"> <a href="/docs/auth/" aria-current="false" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">Authentication</span>  </a> </li><li class="astro-ijwvu7av"> <a href="/docs/api/" aria-current="false" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">REST &amp; WebSocket API</span>  </a> </li> </ul>   <script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script> </sl-sidebar-state-persist>  <div class="md:sl-hidden"> <div class="mobile-preferences sl-flex astro-k4rwiutt"> <div class="social-icons astro-k4rwiutt"> <a href="https://github.com/libsig" rel="me" class="sl-flex astro-cacercw6"><span class="sr-only astro-cacercw6">GitHub</span><svg aria-hidden="true" class="astro-cacercw6 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a> </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-3hbpgcf3"> <span class="sr-only astro-3hbpgcf3">Select theme</span> <svg aria-hidden="true" class="icon label-icon astro-3hbpgcf3 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select autocomplete="off" class="astro-3hbpgcf3"> <option value="dark" class="astro-3hbpgcf3">Dark</option><option value="light" class="astro-3hbpgcf3">Light</option><option value="auto" selected class="astro-3hbpgcf3">Auto</option> </select> <svg aria-hidden="true" class="icon caret astro-3hbpgcf3 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script>   </div>  </div> </div> </div> </nav> <div class="main-frame astro-jz5f7nlq">  <script type="module">const a=document.getElementById("starlight__sidebar"),n=a?.querySelector("sl-sidebar-state-persist"),o="sl-sidebar-state",i=()=>{let t=[];const e=n?.dataset.hash||"";try{const s=sessionStorage.getItem(o),r=JSON.parse(s||"{}");Array.isArray(r.open)&&r.hash===e&&(t=r.open)}catch{}return{hash:e,open:t,scroll:a?.scrollTop||0}},c=t=>{try{sessionStorage.setItem(o,JSON.stringify(t))}catch{}},d=()=>c(i()),l=(t,e)=>{const s=i();s.open[e]=t,c(s)};n?.addEventListener("click",t=>{if(!(t.target instanceof Element))return;const e=t.target.closest("summary")?.closest("details");if(!e)return;const s=e.querySelector("sl-sidebar-restore"),r=parseInt(s?.dataset.index||"");isNaN(r)||l(!e.open,r)});addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&d()});addEventListener("pageHide",d);</script> <div class="lg:sl-flex astro-472zeqmm"> <aside class="right-sidebar-container print:hidden astro-472zeqmm"> <div class="right-sidebar astro-472zeqmm"> <script type="module" src="/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C181hMzK.js"></script><script type="module" src="/_astro/TableOfContents.astro_astro_type_script_index_0_lang.CKWWgpjV.js"></script><div class="lg:sl-hidden astro-noy4dbok"><mobile-starlight-toc data-min-h="2" data-max-h="3" class="astro-slyqxjua"><nav aria-labelledby="starlight__on-this-page--mobile" class="astro-slyqxjua"><details id="starlight__mobile-toc" class="astro-slyqxjua"><summary id="starlight__on-this-page--mobile" class="sl-flex astro-slyqxjua"><span class="toggle sl-flex astro-slyqxjua">On this page<svg aria-hidden="true" class="caret astro-slyqxjua astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current astro-slyqxjua"></span></summary><div class="dropdown astro-slyqxjua"><ul class="isMobile astro-owytw6hp" style="--depth: 0;"> <li class="astro-owytw6hp" style="--depth: 0;"> <a href="#_top" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#core-model" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Core Model</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#terminals-links--probes" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Terminals, Links &amp; Probes</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#service-queue--sig_service_post" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Service Queue &amp; sig_service_post</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#single-threaded-vs-multi-threaded-execution" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Single-Threaded vs. Multi-Threaded Execution</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#module-dependency-layers" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Module Dependency Layers</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#management-subsystem" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Management Subsystem</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#siginfo-diagnostics" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">SIGINFO Diagnostics</span> </a>  </li> </ul> </div></details></nav></mobile-starlight-toc></div><div class="right-sidebar-panel sl-hidden lg:sl-block astro-noy4dbok"><div class="sl-container astro-noy4dbok"><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul class="astro-owytw6hp" style="--depth: 0;"> <li class="astro-owytw6hp" style="--depth: 0;"> <a href="#_top" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#core-model" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Core Model</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#terminals-links--probes" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Terminals, Links &amp; Probes</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#service-queue--sig_service_post" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Service Queue &amp; sig_service_post</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#single-threaded-vs-multi-threaded-execution" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Single-Threaded vs. Multi-Threaded Execution</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#module-dependency-layers" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Module Dependency Layers</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#management-subsystem" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Management Subsystem</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#siginfo-diagnostics" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">SIGINFO Diagnostics</span> </a>  </li> </ul> </nav></starlight-toc></div></div> </div> </aside> <div class="main-pane astro-472zeqmm">  <main data-pagefind-body class="astro-3w7e32gp" lang="en" dir="ltr">   <script type="module" src="/_astro/MermaidFooter.astro_astro_type_script_index_0_lang.0XQZ53Gd.js"></script> <div class="content-panel astro-37tnqlmh"> <div class="sl-container astro-37tnqlmh"> <h1 id="_top" class="astro-43qtgd4g">Architecture</h1>  </div> </div>  <div class="content-panel astro-37tnqlmh"> <div class="sl-container astro-37tnqlmh"> <div class="sl-markdown-content"> <p><code>libsig</code> is built around a small, deterministic C11 signal-flow core with explicit ownership boundaries and zero hidden background threads inside capsules.</p>
+<h2 id="core-model">Core Model</h2>
+<p>There are three layers from plugin definition to live execution:</p>
+<ol>
+<li><strong>Capsule (<code>sig_capsule</code>)</strong> — static blueprint exported by a shared library (<code>.so</code> / <code>.dylib</code>) or registered in code. Declares input/output terminal descriptors, property schemas, optional <code>start</code>/<code>stop</code> hooks, and a category (<code>source</code>, <code>flow</code>, <code>state</code>, <code>sink</code>).</li>
+<li><strong>Configuration (<code>sig_capsule_configuration</code>)</strong> — named, reusable set of property values bound to a capsule type. Stored under <code>configurations/*.cfg</code>. Multiple instances can share one configuration.</li>
+<li><strong>Instance (<code>sig_capsule_instance</code>)</strong> — concrete runtime node inside a <strong>service (<code>sig_service</code>)</strong>. Owns resolved property values, per-instance storage (<code>sig_ht</code>), optional opaque <code>state</code> with a destructor, and concrete <code>sig_in_term</code> / <code>sig_out_term</code> arrays.</li>
+</ol>
+<p>A <strong>service</strong> owns a set of capsule instances, a single FIFO item queue, and its timer jobs. Instances communicate strictly by passing immutable, refcounted <code>sig_value</code> signals across terminal links.</p>
+<h2 id="terminals-links--probes">Terminals, Links &#x26; Probes</h2>
+<p>Instead of string lookups on the hot path, every instance owns first-class terminal structs (<code>include/sig/runtime/sig_terminal.h</code>):</p>
+<ul>
+<li><strong><code>sig_terminal</code></strong> (embedded base) — holds borrowed descriptor pointer, direction (<code>SIG_TERM_IN</code> / <code>SIG_TERM_OUT</code>), slot index, owning instance, atomic immutable probe snapshot list, atomic <code>count</code>, and atomic <code>last_ns</code>.</li>
+<li><strong><code>sig_in_term</code></strong> — embeds <code>sig_terminal</code> plus the direct <code>sig_terminal_fn handler</code> pointer.</li>
+<li><strong><code>sig_out_term</code></strong> — embeds <code>sig_terminal</code> plus an atomic pointer to an immutable <code>sig_link_table</code> containing direct <code>sig_in_term *targets[]</code>.</li>
+</ul>
+<p>When a capsule emits a signal via <code>sig_emit(out_term, &#x26;val)</code> (service-thread fast path), it:</p>
+<ol>
+<li>Fires any attached read-only probes on the output terminal (zero locking).</li>
+<li>Walks <code>targets[]</code> and enqueues a zero-copy <code>sig_value_copy()</code> reference into each target’s owning service queue.</li>
+<li>On delivery, fires input-terminal probes and calls <code>handler(instance, in_term, &#x26;val)</code>.</li>
+</ol>
+<p>Both <code>in</code> and <code>out</code> terminals support live read-only <strong>probes</strong> (<code>SIG_MGMT_PROBE</code>) and synthetic <strong>injection</strong> (<code>SIG_MGMT_INJECT</code>) via <code>sig_service_enqueue()</code>.</p>
+<h2 id="service-queue--sig_service_post">Service Queue &#x26; <code>sig_service_post</code></h2>
+<p>Every service runs a single tagged FIFO queue containing:</p>
+<ul>
+<li><strong>Signals (<code>sig_service_enqueue</code>)</strong> — thread-safe for both <code>SIG_TERM_IN</code> and <code>SIG_TERM_OUT</code>. Counts toward <code>max_queue_depth</code> (<code>0</code> = unbounded). When full, drops newest, increments <code>dropped_signals</code>, and returns <code>SIG_ERR_FULL</code>.</li>
+<li><strong>Posted callbacks (<code>sig_service_post</code>)</strong> — thread-safe non-signal work submitted from any thread, <strong>exempt from <code>max_queue_depth</code></strong>. Signature:
+<div class="expressive-code"><link rel="stylesheet" href="/_astro/ec.v4551.css"><script type="module" src="/_astro/ec.0vx5m.js"></script><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="c"><code><div class="ec-line"><div class="code"><span style="--0:#C5E478;--1:#3B61B0">sig_status_t</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">sig_service_post</span><span style="--0:#D6DEEB;--1:#403F53">(sig_service </span><span style="--0:#7FDBCA;--1:#096E72">*</span><span style="--1:#403F53"><span style="--0:#D7DBE0">svc</span><span style="--0:#D6DEEB">, sig_post_fn </span><span style="--0:#D7DBE0">fn</span><span style="--0:#D6DEEB">, </span></span><span style="--0:#C792EA;--1:#8844AE">void</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#7FDBCA;--1:#096E72">*</span><span style="--1:#403F53"><span style="--0:#D7DBE0">ctx</span><span style="--0:#D6DEEB">, sig_post_dtor </span><span style="--0:#D7DBE0">dtor</span><span style="--0:#D6DEEB">);</span></span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="sig_status_t sig_service_post(sig_service *svc, sig_post_fn fn, void *ctx, sig_post_dtor dtor);"><div></div></button></div></figure></div>
+Once <code>sig_service_post</code> returns <code>SIG_OK</code>, if <code>dtor != NULL</code>, <code>dtor(ctx)</code> is guaranteed to run <strong>exactly once</strong> — immediately after <code>fn(ctx)</code> returns, or when the item is dropped during <code>stop</code>/<code>destroy</code>. On a non-<code>SIG_OK</code> return, the caller retains ownership of <code>ctx</code>.</li>
+</ul>
+<div class="mermaid-diagram" data-mermaid="flowchart LR
+    A[&#x22;External Thread / HTTP / Probe&#x22;] -->|&#x22;sig_service_post(fn, ctx, dtor)&#x22;| Q[&#x22;Service FIFO Queue&#x22;]
+    B[&#x22;Upstream sig_emit()&#x22;] -->|&#x22;sig_service_enqueue(term, val)&#x22;| Q
+    C[&#x22;Timer Job&#x22;] -->|&#x22;due check&#x22;| E[&#x22;Service Thread / Loop Step&#x22;]
+    Q --> E
+    E -->|&#x22;signal&#x22;| T[&#x22;sig_terminal_fire_probes + handler()&#x22;]
+    E -->|&#x22;post&#x22;| P[&#x22;fn(ctx) then dtor(ctx)&#x22;]"></div>
+<h2 id="single-threaded-vs-multi-threaded-execution">Single-Threaded vs. Multi-Threaded Execution</h2>
+<p>The exact same service and capsule code runs in both modes:</p>
+<ul>
+<li><strong>Multi-threaded (default)</strong> — each service spawns its own OS thread, waits on its queue and nearest timer deadline, and executes callbacks serially on that thread.</li>
+<li><strong>Single-threaded (<code>-s</code> / <code>--single-threaded</code> / <code>"single_threaded": true</code>)</strong> — <code>sig_host</code> creates one <code>sig_loop</code> and marks services as driven. On each tick, <code>sig_service_step()</code> drains one snapshot of queued items (so self-reposting callbacks cannot starve signals or due timers) and executes due jobs, returning the next wake deadline to the poller (<code>kqueue</code>, <code>epoll</code>, or <code>poll</code>).</li>
+</ul>
+<p>Because capsules never own threads (even async I/O like <code>weather</code> hands results back through a service job), capsule handlers are naturally lock-free with respect to their own instance state.</p>
+<h2 id="module-dependency-layers">Module Dependency Layers</h2>
+<p>Optional runtime modules register with <code>sig_runtime_register_module()</code> using a <code>requires</code> list. <code>sig_runtime_start()</code> validates missing dependencies and cycles, initializes and starts modules in topological order, and stops/destroys them in reverse order.</p>
+<div class="mermaid-diagram" data-mermaid="flowchart TB
+    subgraph Core[&#x22;libsig (core)&#x22;]
+        BASE[&#x22;base (alloc, log, ht, ll, abi, refcount)&#x22;]
+        VAL[&#x22;value (sig_value, json, expr)&#x22;]
+        PLAT[&#x22;platform/posix (thread, dl, time, poller)&#x22;]
+        RT[&#x22;runtime (terminal, capsule, service, loop, plugin, runtime)&#x22;]
+        PERS[&#x22;persistence &#x26; project (file backend, config loader)&#x22;]
+    end
+
+    HTTP[&#x22;sig_http (HTTP/1.1 + WebSocket server)&#x22;]
+    HTTPC[&#x22;sig_http_client (libcurl async client)&#x22;]
+    AUTH[&#x22;sig_auth (wolfCrypt: none, token, ed25519)&#x22;]
+    MGMT[&#x22;sig_mgmt (core, edit, probe, inject)&#x22;]
+    REPL[&#x22;mgmt_repl&#x22;]
+    MHTTP[&#x22;mgmt_http (REST)&#x22;]
+    MFEED[&#x22;mgmt_feed (WS /feed)&#x22;]
+    HOST[&#x22;sig_host / sighost&#x22;]
+    CAPS[&#x22;capsule plugins (.so / .dylib)&#x22;]
+
+    RT --> BASE
+    RT --> VAL
+    RT --> PLAT
+    PERS --> RT
+    HTTP --> RT
+    HTTPC --> RT
+    AUTH --> BASE
+    AUTH --> VAL
+    MGMT --> RT
+    MGMT -.-> AUTH
+    REPL --> MGMT
+    MHTTP --> MGMT
+    MHTTP --> HTTP
+    MFEED --> MGMT
+    MFEED --> HTTP
+    HOST --> RT
+    HOST -.-> MGMT
+    HOST -.-> AUTH
+    CAPS --> RT
+    CAPS -.-> HTTPC"></div>
+<h2 id="management-subsystem">Management Subsystem</h2>
+<p><code>sig_mgmt</code> exposes a single transport-neutral API gated by 4 capability bits:</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Bit</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core</code></td>
+<td><code>1 &#x3C;&#x3C; 0</code></td>
+<td>Read system/capsules/configurations/services/instances; start, stop, restart services; shutdown host</td>
+</tr>
+<tr>
+<td><code>edit</code></td>
+<td><code>1 &#x3C;&#x3C; 1</code></td>
+<td>Create, replace, patch, and delete configurations and services</td>
+</tr>
+<tr>
+<td><code>probe</code></td>
+<td><code>1 &#x3C;&#x3C; 2</code></td>
+<td>Attach/detach read-only terminal probes (powers WS <code>/feed</code>)</td>
+</tr>
+<tr>
+<td><code>inject</code></td>
+<td><code>1 &#x3C;&#x3C; 3</code></td>
+<td>Enqueue synthetic signals on <code>in</code> or <code>out</code> terminals</td>
+</tr>
+</tbody>
+</table>
+<p>Effective capabilities for a request are the bitwise intersection of:</p>
+<ol>
+<li>Compile-time CMake flags (<code>SIG_MGMT_*</code>)</li>
+<li>Runtime host cap mask (<code>mgmt_caps</code> / <code>--mgmt-caps</code>)</li>
+<li>Authenticated caller claims (when <code>sig_auth</code> is active)</li>
+</ol>
+<p>Transports layered on <code>sig_mgmt</code>:</p>
+<ul>
+<li><strong><code>mgmt_repl</code></strong> — interactive stdin/stdout command shell (auto-enabled on TTY stdin when compiled with <code>SIG_MGMT_REPL</code>).</li>
+<li><strong><code>mgmt_http</code></strong> — JSON REST API registered at <code>/</code> on <code>sig_http_server</code>.</li>
+<li><strong><code>mgmt_feed</code></strong> — WebSocket live probe stream registered at <code>/feed</code> on <code>sig_http_server</code> (requires <code>SIG_MGMT_PROBE</code>).</li>
+</ul>
+<h2 id="siginfo-diagnostics"><code>SIGINFO</code> Diagnostics</h2>
+<p>On macOS and BSD systems, pressing <code>Ctrl+T</code> (or sending <code>kill -INFO &#x3C;pid></code>) delivers <code>SIGINFO</code> to <code>sighost</code>’s POSIX signal thread (<code>host/posix/sig_host_posix.c</code>). <code>sighost</code> installs a no-op handler so <code>sigwait()</code> reliably catches <code>SIGINFO</code> and dumps runtime diagnostics to <code>stderr</code> via <code>sig_runtime_dump_info()</code>.</p> </div> <footer class="sl-flex astro-ivti7hq2"> <div class="meta sl-flex astro-ivti7hq2">   </div> <div class="pagination-links print:hidden astro-vqhpu5pe" dir="ltr"> <a href="/docs/getting-started/" rel="prev" class="astro-vqhpu5pe"> <svg aria-hidden="true" class="astro-vqhpu5pe astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg> <span class="astro-vqhpu5pe"> Previous <br class="astro-vqhpu5pe"> <span class="link-title astro-vqhpu5pe">Getting Started</span> </span> </a> <a href="/docs/capsules/" rel="next" class="astro-vqhpu5pe"> <svg aria-hidden="true" class="astro-vqhpu5pe astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg> <span class="astro-vqhpu5pe"> Next <br class="astro-vqhpu5pe"> <span class="link-title astro-vqhpu5pe">Capsules</span> </span> </a> </div>   </footer>   </div> </div>   </main> </div> </div>  </div> </div>  </body></html>

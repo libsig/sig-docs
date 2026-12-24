@@ -1,0 +1,1 @@
+import{C as i}from"./canvas.CNUQ9SqR.js";import{d as n}from"./draw.DcACyG2O.js";import"./MermaidFooter.astro_astro_type_script_index_0_lang.0XQZ53Gd.js";import"./preload-helper.BlTxHScW.js";import"./measurer.C8cJMjAe.js";function f(s,o,r){const t=new i(0,0,r.styleCells);return n(t,0,0,o.text),t.ownership?.finish(0,0,[]),t.toString()}export{f as ascii};

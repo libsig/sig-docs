@@ -1,0 +1,315 @@
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar class="astro-3w7e32gp"> <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Configuration | libsig</title><link rel="canonical" href="https://libsig.dev/docs/configuration/"/><link rel="sitemap" href="/sitemap-index.xml"/><link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v5.18.2"/><meta name="generator" content="Starlight v0.35.3"/><meta property="og:title" content="Configuration"/><meta property="og:type" content="article"/><meta property="og:url" content="https://libsig.dev/docs/configuration/"/><meta property="og:locale" content="en"/><meta property="og:description" content="host.cfg JSON schema, service and capsule configuration files, sighost CLI flags, and SIGINFO diagnostics."/><meta property="og:site_name" content="libsig"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="host.cfg JSON schema, service and capsule configuration files, sighost CLI flags, and SIGINFO diagnostics."/><meta name="theme-color" content="#090d14"/><script>
+	window.StarlightThemeProvider = (() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+		return {
+			updatePickers(theme = storedTheme || 'auto') {
+				document.querySelectorAll('starlight-theme-select').forEach((picker) => {
+					const select = picker.querySelector('select');
+					if (select) select.value = theme;
+					/** @type {HTMLTemplateElement | null} */
+					const tmpl = document.querySelector(`#theme-icons`);
+					const newIcon = tmpl && tmpl.content.querySelector('.' + theme);
+					if (newIcon) {
+						const oldIcon = picker.querySelector('svg.label-icon');
+						if (oldIcon) {
+							oldIcon.replaceChildren(...newIcon.cloneNode(true).childNodes);
+						}
+					}
+				});
+			},
+		};
+	})();
+</script><template id="theme-icons"><svg aria-hidden="true" class="light astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg aria-hidden="true" class="dark astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg aria-hidden="true" class="auto astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></template><link rel="stylesheet" href="/_astro/print.DNXP8c50.css" media="print"><link rel="stylesheet" href="/_astro/index.kGirUeni.css"><script type="module" src="/_astro/page.B1D-nYk3.js"></script></head> <body class="astro-3w7e32gp"> <a href="#_top" class="astro-ihgmjggf">Skip to content</a>  <div class="page sl-flex astro-jz5f7nlq"> <header class="header astro-jz5f7nlq"><div class="header astro-bnszfc2v"> <div class="title-wrapper sl-flex astro-bnszfc2v"> <a href="/" class="site-title sl-flex astro-bocbwe2y">  <img class="light:sl-hidden print:hidden astro-bocbwe2y" alt src="/_astro/logo.C5mc8xYw.svg" width="240" height="64"> <img class="dark:sl-hidden print:block astro-bocbwe2y" alt src="/_astro/logo-light.CjL25uwC.svg" width="240" height="64"> <span class="sr-only astro-bocbwe2y" translate="no"> libsig </span> </a>  </div> <div class="sl-flex print:hidden astro-bnszfc2v"> <site-search class="astro-bnszfc2v astro-gvugfi4i" data-translations="{&#34;placeholder&#34;:&#34;Search&#34;}"> <button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" class="astro-gvugfi4i"> <svg aria-hidden="true" class="astro-gvugfi4i astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg> <span class="sl-hidden md:sl-block astro-gvugfi4i" aria-hidden="true">Search</span> <kbd class="sl-hidden md:sl-flex astro-gvugfi4i" style="display: none;"> <kbd class="astro-gvugfi4i">Ctrl</kbd><kbd class="astro-gvugfi4i">K</kbd> </kbd> </button> <dialog style="padding:0" aria-label="Search" class="astro-gvugfi4i"> <div class="dialog-frame sl-flex astro-gvugfi4i">  <button data-close-modal class="sl-flex md:sl-hidden astro-gvugfi4i"> Cancel </button> <div class="search-container astro-gvugfi4i"> <div id="starlight__search" class="astro-gvugfi4i"></div> </div> </div> </dialog> </site-search>  <script>
+	(() => {
+		const openBtn = document.querySelector('button[data-open-modal]');
+		const shortcut = openBtn?.querySelector('kbd');
+		if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+		const platformKey = shortcut.querySelector('kbd');
+		if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+			platformKey.textContent = '⌘';
+			openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+		}
+		shortcut.style.display = '';
+	})();
+</script> <script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.qJnvca56.js"></script>   </div> <div class="sl-hidden md:sl-flex print:hidden right-group astro-bnszfc2v"> <div class="sl-flex social-icons astro-bnszfc2v"> <a href="https://github.com/libsig" rel="me" class="sl-flex astro-cacercw6"><span class="sr-only astro-cacercw6">GitHub</span><svg aria-hidden="true" class="astro-cacercw6 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a> </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-3hbpgcf3"> <span class="sr-only astro-3hbpgcf3">Select theme</span> <svg aria-hidden="true" class="icon label-icon astro-3hbpgcf3 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select autocomplete="off" class="astro-3hbpgcf3"> <option value="dark" class="astro-3hbpgcf3">Dark</option><option value="light" class="astro-3hbpgcf3">Light</option><option value="auto" selected class="astro-3hbpgcf3">Auto</option> </select> <svg aria-hidden="true" class="icon caret astro-3hbpgcf3 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script> <script type="module">const r="starlight-theme",o=e=>e==="auto"||e==="dark"||e==="light"?e:"auto",c=()=>o(typeof localStorage<"u"&&localStorage.getItem(r));function n(e){typeof localStorage<"u"&&localStorage.setItem(r,e==="light"||e==="dark"?e:"")}const l=()=>matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";function t(e){StarlightThemeProvider.updatePickers(e),document.documentElement.dataset.theme=e==="auto"?l():e,n(e)}matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{c()==="auto"&&t("auto")});class s extends HTMLElement{constructor(){super(),t(c()),this.querySelector("select")?.addEventListener("change",a=>{a.currentTarget instanceof HTMLSelectElement&&t(o(a.currentTarget.value))})}}customElements.define("starlight-theme-select",s);</script> <script type="module">class s extends HTMLElement{constructor(){super();const e=this.querySelector("select");e&&(e.addEventListener("change",t=>{t.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=t.currentTarget.value)}),window.addEventListener("pageshow",t=>{if(!t.persisted)return;const n=e.querySelector("option[selected]")?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}}customElements.define("starlight-lang-select",s);</script> </div> </div> </header> <nav class="sidebar print:hidden astro-jz5f7nlq" aria-label="Main"> <starlight-menu-button class="print:hidden astro-52qtwmon"> <button aria-expanded="false" aria-label="Menu" aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden astro-52qtwmon"> <svg aria-hidden="true" class="open-menu astro-52qtwmon astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg> <svg aria-hidden="true" class="close-menu astro-52qtwmon astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg> </button> </starlight-menu-button> <script type="module">class s extends HTMLElement{constructor(){super(),this.btn=this.querySelector("button"),this.btn.addEventListener("click",()=>this.toggleExpanded());const t=this.closest("nav");t&&t.addEventListener("keyup",e=>this.closeOnEscape(e))}setExpanded(t){this.setAttribute("aria-expanded",String(t)),document.body.toggleAttribute("data-mobile-menu-expanded",t)}toggleExpanded(){this.setExpanded(this.getAttribute("aria-expanded")!=="true")}closeOnEscape(t){t.code==="Escape"&&(this.setExpanded(!1),this.btn.focus())}}customElements.define("starlight-menu-button",s);</script>   <div id="starlight__sidebar" class="sidebar-pane astro-jz5f7nlq"> <div class="sidebar-content sl-flex astro-jz5f7nlq"> <sl-sidebar-state-persist data-hash="0jyx1ba" class="astro-qock6aps"> <script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script>  <ul class="top-level astro-ijwvu7av"> <li class="astro-ijwvu7av"> <a href="/docs/getting-started/" aria-current="false" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">Getting Started</span>  </a> </li><li class="astro-ijwvu7av"> <a href="/docs/architecture/" aria-current="false" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">Architecture</span>  </a> </li><li class="astro-ijwvu7av"> <a href="/docs/capsules/" aria-current="false" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">Capsules</span>  </a> </li><li class="astro-ijwvu7av"> <a href="/docs/configuration/" aria-current="page" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">Configuration</span>  </a> </li><li class="astro-ijwvu7av"> <a href="/docs/auth/" aria-current="false" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">Authentication</span>  </a> </li><li class="astro-ijwvu7av"> <a href="/docs/api/" aria-current="false" class="large astro-ijwvu7av"> <span class="astro-ijwvu7av">REST &amp; WebSocket API</span>  </a> </li> </ul>   <script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script> </sl-sidebar-state-persist>  <div class="md:sl-hidden"> <div class="mobile-preferences sl-flex astro-k4rwiutt"> <div class="social-icons astro-k4rwiutt"> <a href="https://github.com/libsig" rel="me" class="sl-flex astro-cacercw6"><span class="sr-only astro-cacercw6">GitHub</span><svg aria-hidden="true" class="astro-cacercw6 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a> </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-3hbpgcf3"> <span class="sr-only astro-3hbpgcf3">Select theme</span> <svg aria-hidden="true" class="icon label-icon astro-3hbpgcf3 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select autocomplete="off" class="astro-3hbpgcf3"> <option value="dark" class="astro-3hbpgcf3">Dark</option><option value="light" class="astro-3hbpgcf3">Light</option><option value="auto" selected class="astro-3hbpgcf3">Auto</option> </select> <svg aria-hidden="true" class="icon caret astro-3hbpgcf3 astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script>   </div>  </div> </div> </div> </nav> <div class="main-frame astro-jz5f7nlq">  <script type="module">const a=document.getElementById("starlight__sidebar"),n=a?.querySelector("sl-sidebar-state-persist"),o="sl-sidebar-state",i=()=>{let t=[];const e=n?.dataset.hash||"";try{const s=sessionStorage.getItem(o),r=JSON.parse(s||"{}");Array.isArray(r.open)&&r.hash===e&&(t=r.open)}catch{}return{hash:e,open:t,scroll:a?.scrollTop||0}},c=t=>{try{sessionStorage.setItem(o,JSON.stringify(t))}catch{}},d=()=>c(i()),l=(t,e)=>{const s=i();s.open[e]=t,c(s)};n?.addEventListener("click",t=>{if(!(t.target instanceof Element))return;const e=t.target.closest("summary")?.closest("details");if(!e)return;const s=e.querySelector("sl-sidebar-restore"),r=parseInt(s?.dataset.index||"");isNaN(r)||l(!e.open,r)});addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&d()});addEventListener("pageHide",d);</script> <div class="lg:sl-flex astro-472zeqmm"> <aside class="right-sidebar-container print:hidden astro-472zeqmm"> <div class="right-sidebar astro-472zeqmm"> <script type="module" src="/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C181hMzK.js"></script><script type="module" src="/_astro/TableOfContents.astro_astro_type_script_index_0_lang.CKWWgpjV.js"></script><div class="lg:sl-hidden astro-noy4dbok"><mobile-starlight-toc data-min-h="2" data-max-h="3" class="astro-slyqxjua"><nav aria-labelledby="starlight__on-this-page--mobile" class="astro-slyqxjua"><details id="starlight__mobile-toc" class="astro-slyqxjua"><summary id="starlight__on-this-page--mobile" class="sl-flex astro-slyqxjua"><span class="toggle sl-flex astro-slyqxjua">On this page<svg aria-hidden="true" class="caret astro-slyqxjua astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current astro-slyqxjua"></span></summary><div class="dropdown astro-slyqxjua"><ul class="isMobile astro-owytw6hp" style="--depth: 0;"> <li class="astro-owytw6hp" style="--depth: 0;"> <a href="#_top" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#hostcfg-schema" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">host.cfg Schema</span> </a> <ul class="isMobile astro-owytw6hp" style="--depth: 1;"> <li class="astro-owytw6hp" style="--depth: 1;"> <a href="#top-level-keys" class="astro-owytw6hp" style="--depth: 1;"> <span class="astro-owytw6hp" style="--depth: 1;">Top-Level Keys</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 1;"> <a href="#http-object" class="astro-owytw6hp" style="--depth: 1;"> <span class="astro-owytw6hp" style="--depth: 1;">http Object</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 1;"> <a href="#auth-object" class="astro-owytw6hp" style="--depth: 1;"> <span class="astro-owytw6hp" style="--depth: 1;">auth Object</span> </a>  </li> </ul>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#project-directory-layout" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Project Directory Layout</span> </a> <ul class="isMobile astro-owytw6hp" style="--depth: 1;"> <li class="astro-owytw6hp" style="--depth: 1;"> <a href="#capsule-configuration-file-configurationsnamecfg" class="astro-owytw6hp" style="--depth: 1;"> <span class="astro-owytw6hp" style="--depth: 1;">Capsule Configuration File (configurations/&lt;name&gt;.cfg)</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 1;"> <a href="#service-file-servicesnamecfg" class="astro-owytw6hp" style="--depth: 1;"> <span class="astro-owytw6hp" style="--depth: 1;">Service File (services/&lt;name&gt;.cfg)</span> </a>  </li> </ul>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#sighost-cli-flags" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">sighost CLI Flags</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#siginfo-t-diagnostics" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">SIGINFO (^T) Diagnostics</span> </a>  </li> </ul> </div></details></nav></mobile-starlight-toc></div><div class="right-sidebar-panel sl-hidden lg:sl-block astro-noy4dbok"><div class="sl-container astro-noy4dbok"><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul class="astro-owytw6hp" style="--depth: 0;"> <li class="astro-owytw6hp" style="--depth: 0;"> <a href="#_top" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Overview</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#hostcfg-schema" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">host.cfg Schema</span> </a> <ul class="astro-owytw6hp" style="--depth: 1;"> <li class="astro-owytw6hp" style="--depth: 1;"> <a href="#top-level-keys" class="astro-owytw6hp" style="--depth: 1;"> <span class="astro-owytw6hp" style="--depth: 1;">Top-Level Keys</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 1;"> <a href="#http-object" class="astro-owytw6hp" style="--depth: 1;"> <span class="astro-owytw6hp" style="--depth: 1;">http Object</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 1;"> <a href="#auth-object" class="astro-owytw6hp" style="--depth: 1;"> <span class="astro-owytw6hp" style="--depth: 1;">auth Object</span> </a>  </li> </ul>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#project-directory-layout" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">Project Directory Layout</span> </a> <ul class="astro-owytw6hp" style="--depth: 1;"> <li class="astro-owytw6hp" style="--depth: 1;"> <a href="#capsule-configuration-file-configurationsnamecfg" class="astro-owytw6hp" style="--depth: 1;"> <span class="astro-owytw6hp" style="--depth: 1;">Capsule Configuration File (configurations/&lt;name&gt;.cfg)</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 1;"> <a href="#service-file-servicesnamecfg" class="astro-owytw6hp" style="--depth: 1;"> <span class="astro-owytw6hp" style="--depth: 1;">Service File (services/&lt;name&gt;.cfg)</span> </a>  </li> </ul>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#sighost-cli-flags" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">sighost CLI Flags</span> </a>  </li><li class="astro-owytw6hp" style="--depth: 0;"> <a href="#siginfo-t-diagnostics" class="astro-owytw6hp" style="--depth: 0;"> <span class="astro-owytw6hp" style="--depth: 0;">SIGINFO (^T) Diagnostics</span> </a>  </li> </ul> </nav></starlight-toc></div></div> </div> </aside> <div class="main-pane astro-472zeqmm">  <main data-pagefind-body class="astro-3w7e32gp" lang="en" dir="ltr">   <script type="module" src="/_astro/MermaidFooter.astro_astro_type_script_index_0_lang.0XQZ53Gd.js"></script> <div class="content-panel astro-37tnqlmh"> <div class="sl-container astro-37tnqlmh"> <h1 id="_top" class="astro-43qtgd4g">Configuration</h1>  </div> </div>  <div class="content-panel astro-37tnqlmh"> <div class="sl-container astro-37tnqlmh"> <div class="sl-markdown-content"> <p><code>sighost</code> combines a JSON host configuration file (<code>host.cfg</code>), CLI flag overrides, and a project directory containing <code>configurations/*.cfg</code> and <code>services/*.cfg</code>.</p>
+<h2 id="hostcfg-schema"><code>host.cfg</code> Schema</h2>
+<p>Parsed strictly by <code>sig_host_config_load_json()</code> in <code>host/src/sig_host.c</code>. Unknown keys or wrong types fail startup immediately.</p>
+<div class="expressive-code"><link rel="stylesheet" href="/_astro/ec.v4551.css"><script type="module" src="/_astro/ec.0vx5m.js"></script><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="json"><code><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">{</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"project_dir"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">./example</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"single_threaded"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#FF6A83;--1:#A24848">true</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"repl"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#FF6A83;--1:#A24848">false</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"log_level"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">info</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"plugin_dirs"</span><span style="--0:#D6DEEB;--1:#403F53">: [</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">./build/capsules</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">],</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"plugins"</span><span style="--0:#D6DEEB;--1:#403F53">: [</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">counter</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">filter</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">logger</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">scale</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">simulator</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">state_change</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">switch</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">],</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"mgmt_caps"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">core,edit,probe,inject</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"http"</span><span style="--0:#D6DEEB;--1:#403F53">: {</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"enabled"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#FF6A83;--1:#A24848">true</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"bind"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">127.0.0.1</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"port"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#F78C6C;--1:#AA0982">8088</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"cors_origin"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">http://localhost:5174</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"timeout_ms"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#F78C6C;--1:#AA0982">5000</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">  </span></span><span style="--0:#D6DEEB;--1:#403F53">},</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"auth"</span><span style="--0:#D6DEEB;--1:#403F53">: {</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"provider"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">ed25519</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"device_id"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">device-01</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"issuer_pubkey"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">822ee8adf8bb66c13a80a2722276749db969ab40276f2fb83e77c47dfcc58731</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"clock_skew_s"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#F78C6C;--1:#AA0982">30</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">  </span></span><span style="--0:#D6DEEB;--1:#403F53">}</span></div></div><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">}</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="{  &#x22;project_dir&#x22;: &#x22;./example&#x22;,  &#x22;single_threaded&#x22;: true,  &#x22;repl&#x22;: false,  &#x22;log_level&#x22;: &#x22;info&#x22;,  &#x22;plugin_dirs&#x22;: [&#x22;./build/capsules&#x22;],  &#x22;plugins&#x22;: [&#x22;counter&#x22;, &#x22;filter&#x22;, &#x22;logger&#x22;, &#x22;scale&#x22;, &#x22;simulator&#x22;, &#x22;state_change&#x22;, &#x22;switch&#x22;],  &#x22;mgmt_caps&#x22;: &#x22;core,edit,probe,inject&#x22;,  &#x22;http&#x22;: {    &#x22;enabled&#x22;: true,    &#x22;bind&#x22;: &#x22;127.0.0.1&#x22;,    &#x22;port&#x22;: 8088,    &#x22;cors_origin&#x22;: &#x22;http://localhost:5174&#x22;,    &#x22;timeout_ms&#x22;: 5000  },  &#x22;auth&#x22;: {    &#x22;provider&#x22;: &#x22;ed25519&#x22;,    &#x22;device_id&#x22;: &#x22;device-01&#x22;,    &#x22;issuer_pubkey&#x22;: &#x22;822ee8adf8bb66c13a80a2722276749db969ab40276f2fb83e77c47dfcc58731&#x22;,    &#x22;clock_skew_s&#x22;: 30  }}"><div></div></button></div></figure></div>
+<h3 id="top-level-keys">Top-Level Keys</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>project_dir</code></td>
+<td>string</td>
+<td><code>"./cfg"</code></td>
+<td>Path to the project directory containing <code>configurations/</code> and <code>services/</code>.</td>
+</tr>
+<tr>
+<td><code>single_threaded</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code> drives all services on one <code>sig_loop</code>; <code>false</code> spawns one thread per service.</td>
+</tr>
+<tr>
+<td><code>repl</code></td>
+<td>bool</td>
+<td>auto (TTY)</td>
+<td>Explicitly enable or disable the interactive management REPL (<code>SIG_MGMT_REPL</code>).</td>
+</tr>
+<tr>
+<td><code>log_level</code></td>
+<td>string</td>
+<td><code>"info"</code></td>
+<td>Case-insensitive: <code>trace</code>, <code>debug</code>, <code>info</code>, <code>warn</code>, <code>error</code>, <code>fatal</code>, or <code>off</code>.</td>
+</tr>
+<tr>
+<td><code>plugin_dirs</code></td>
+<td>string[]</td>
+<td><code>[]</code></td>
+<td>Search paths used to resolve bare plugin names.</td>
+</tr>
+<tr>
+<td><code>plugins</code></td>
+<td>string[]</td>
+<td><code>[]</code></td>
+<td>Explicit allowlist of capsule plugins (names or paths) to load at startup.</td>
+</tr>
+<tr>
+<td><code>mgmt_caps</code></td>
+<td>string</td>
+<td>all compiled</td>
+<td>Comma-separated runtime capability mask (e.g. <code>"core,probe"</code>). Accepts optional <code>"caps="</code> prefix.</td>
+</tr>
+<tr>
+<td><code>http</code></td>
+<td>object</td>
+<td>disabled</td>
+<td>HTTP REST and WebSocket <code>/feed</code> server settings (<code>SIG_MGMT_HTTP</code>).</td>
+</tr>
+<tr>
+<td><code>auth</code></td>
+<td>object</td>
+<td>none</td>
+<td>Authentication provider settings (<code>SIG_AUTH</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="http-object"><code>http</code> Object</h3>
+<p>When the <code>http</code> object is present, <code>http.enabled</code> defaults to <code>true</code> unless explicitly set to <code>false</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled</code></td>
+<td>bool</td>
+<td><code>true</code> (if object present)</td>
+<td>Enable or disable the HTTP/WebSocket server.</td>
+</tr>
+<tr>
+<td><code>bind</code></td>
+<td>string</td>
+<td><code>"127.0.0.1"</code></td>
+<td>IPv4 bind address.</td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td>int</td>
+<td><code>8080</code></td>
+<td>TCP port (<code>0</code>–<code>65535</code>; <code>0</code> selects an ephemeral port).</td>
+</tr>
+<tr>
+<td><code>cors_origin</code></td>
+<td>string</td>
+<td><code>""</code></td>
+<td>Exact origin (or <code>"*"</code>) emitted in <code>Access-Control-Allow-Origin</code> and validated on WebSocket upgrades.</td>
+</tr>
+<tr>
+<td><code>timeout_ms</code></td>
+<td>int</td>
+<td><code>5000</code></td>
+<td>Connection I/O timeout in milliseconds (<code>1</code>–<code>600000</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="auth-object"><code>auth</code> Object</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>provider</code></td>
+<td>string</td>
+<td><code>"none"</code></td>
+<td>One of <code>"none"</code>, <code>"token"</code> (<code>SIG_AUTH_TOKEN</code>), or <code>"ed25519"</code> (<code>SIG_AUTH_ED25519</code>).</td>
+</tr>
+<tr>
+<td><code>device_id</code></td>
+<td>string</td>
+<td><code>NULL</code></td>
+<td>Optional expected <code>aud</code> claim pinned by the <code>ed25519</code> verifier.</td>
+</tr>
+<tr>
+<td><code>issuer_pubkey</code></td>
+<td>string</td>
+<td>required for <code>ed25519</code></td>
+<td><strong>64-character hex string</strong> encoding the 32-byte raw Ed25519 public key.</td>
+</tr>
+<tr>
+<td><code>clock_skew_s</code></td>
+<td>int</td>
+<td><code>60</code></td>
+<td>Allowed clock skew in seconds (<code>>= 0</code>) for <code>exp</code> and <code>iat</code> checks.</td>
+</tr>
+<tr>
+<td><code>tokens</code></td>
+<td>object[]</td>
+<td>required for <code>token</code></td>
+<td>Array of <code>{ "subject": string, "sha256": "&#x3C;64-char hex>", "caps": string[] | int }</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>caps</code> inside <code>auth.tokens[]</code> accepts either a list of strings (<code>["core", "probe"]</code>) or a bitmask integer (<code>0</code>–<code>15</code>). See <a href="auth.md">Authentication</a> for full details.</p>
+<h2 id="project-directory-layout">Project Directory Layout</h2>
+<p>By default <code>sighost</code> opens <code>./cfg</code> (override with <code>-p</code> or <code>project_dir</code>):</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">example/</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">├── host.cfg</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">├── configurations/</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">│   ├── filter.cfg</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">│   ├── logger.cfg</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">│   ├── scale.cfg</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">│   ├── simulator.cfg</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">│   └── state_change.cfg</span></div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">└── services/</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#d6deeb;--1:#403f53">    </span></span><span style="--0:#d6deeb;--1:#403f53">└── Main.cfg</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="example/├── host.cfg├── configurations/│   ├── filter.cfg│   ├── logger.cfg│   ├── scale.cfg│   ├── simulator.cfg│   └── state_change.cfg└── services/    └── Main.cfg"><div></div></button></div></figure></div>
+<h3 id="capsule-configuration-file-configurationsnamecfg">Capsule Configuration File (<code>configurations/&#x3C;name>.cfg</code>)</h3>
+<p>Defines a reusable property set for a capsule type. Example (<code>example/configurations/simulator.cfg</code>):</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="json"><code><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">{</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"type"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">simulator</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"properties"</span><span style="--0:#D6DEEB;--1:#403F53">: {</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"interval_ms"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#F78C6C;--1:#AA0982">1000</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"start"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#F78C6C;--1:#AA0982">0</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"end"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#F78C6C;--1:#AA0982">10</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#7FDBCA;--1:#096E72">"step"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#F78C6C;--1:#AA0982">1</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">  </span></span><span style="--0:#D6DEEB;--1:#403F53">}</span></div></div><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">}</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="{  &#x22;type&#x22;: &#x22;simulator&#x22;,  &#x22;properties&#x22;: {    &#x22;interval_ms&#x22;: 1000,    &#x22;start&#x22;: 0,    &#x22;end&#x22;: 10,    &#x22;step&#x22;: 1  }}"><div></div></button></div></figure></div>
+<h3 id="service-file-servicesnamecfg">Service File (<code>services/&#x3C;name>.cfg</code>)</h3>
+<p>Defines instances, terminal links, queue bounds, and auto-start behavior. Example (<code>example/services/Main.cfg</code>, formatted):</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="json"><code><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">{</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"auto_start"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#FF6A83;--1:#A24848">false</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"max_queue_depth"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#F78C6C;--1:#AA0982">0</span><span style="--0:#D6DEEB;--1:#403F53">,</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"instances"</span><span style="--0:#D6DEEB;--1:#403F53">: [</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">{ </span><span style="--0:#7FDBCA;--1:#096E72">"instance"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">simulator</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#096E72">"configuration"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">simulator</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> },</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">{ </span><span style="--0:#7FDBCA;--1:#096E72">"instance"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">filter</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#096E72">"configuration"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">filter</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> },</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">{ </span><span style="--0:#7FDBCA;--1:#096E72">"instance"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">state_change</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#096E72">"configuration"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">state_change</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> },</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">{ </span><span style="--0:#7FDBCA;--1:#096E72">"instance"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">logger</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#096E72">"configuration"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">logger</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> }</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">  </span></span><span style="--0:#D6DEEB;--1:#403F53">],</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#096E72">"links"</span><span style="--0:#D6DEEB;--1:#403F53">: [</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">{</span></div></div><div class="ec-line"><div class="code"><span class="indent">      </span><span style="--0:#7FDBCA;--1:#096E72">"from"</span><span style="--0:#D6DEEB;--1:#403F53">: { </span><span style="--0:#7FDBCA;--1:#096E72">"instance"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">simulator</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#096E72">"terminal"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">out</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> },</span></div></div><div class="ec-line"><div class="code"><span class="indent">      </span><span style="--0:#7FDBCA;--1:#096E72">"to"</span><span style="--0:#D6DEEB;--1:#403F53">: { </span><span style="--0:#7FDBCA;--1:#096E72">"instance"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">filter</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#096E72">"terminal"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">in</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> }</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">},</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">{</span></div></div><div class="ec-line"><div class="code"><span class="indent">      </span><span style="--0:#7FDBCA;--1:#096E72">"from"</span><span style="--0:#D6DEEB;--1:#403F53">: { </span><span style="--0:#7FDBCA;--1:#096E72">"instance"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">filter</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#096E72">"terminal"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">false</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> },</span></div></div><div class="ec-line"><div class="code"><span class="indent">      </span><span style="--0:#7FDBCA;--1:#096E72">"to"</span><span style="--0:#D6DEEB;--1:#403F53">: { </span><span style="--0:#7FDBCA;--1:#096E72">"instance"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">logger</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#096E72">"terminal"</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#C789D6;--1:#7C5686">in</span><span style="--0:#D9F5DD;--1:#111111">"</span><span style="--0:#D6DEEB;--1:#403F53"> }</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">}</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">  </span></span><span style="--0:#D6DEEB;--1:#403F53">]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">}</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="{  &#x22;auto_start&#x22;: false,  &#x22;max_queue_depth&#x22;: 0,  &#x22;instances&#x22;: [    { &#x22;instance&#x22;: &#x22;simulator&#x22;, &#x22;configuration&#x22;: &#x22;simulator&#x22; },    { &#x22;instance&#x22;: &#x22;filter&#x22;, &#x22;configuration&#x22;: &#x22;filter&#x22; },    { &#x22;instance&#x22;: &#x22;state_change&#x22;, &#x22;configuration&#x22;: &#x22;state_change&#x22; },    { &#x22;instance&#x22;: &#x22;logger&#x22;, &#x22;configuration&#x22;: &#x22;logger&#x22; }  ],  &#x22;links&#x22;: [    {      &#x22;from&#x22;: { &#x22;instance&#x22;: &#x22;simulator&#x22;, &#x22;terminal&#x22;: &#x22;out&#x22; },      &#x22;to&#x22;: { &#x22;instance&#x22;: &#x22;filter&#x22;, &#x22;terminal&#x22;: &#x22;in&#x22; }    },    {      &#x22;from&#x22;: { &#x22;instance&#x22;: &#x22;filter&#x22;, &#x22;terminal&#x22;: &#x22;false&#x22; },      &#x22;to&#x22;: { &#x22;instance&#x22;: &#x22;logger&#x22;, &#x22;terminal&#x22;: &#x22;in&#x22; }    }  ]}"><div></div></button></div></figure></div>
+<p>Multiple instances inside one service can reference the same configuration name. <code>max_queue_depth: 0</code> means an unbounded signal queue.</p>
+<h2 id="sighost-cli-flags"><code>sighost</code> CLI Flags</h2>
+<p>CLI flags are applied after loading <code>host.cfg</code>, so they override config file values (except <code>--plugin-dir</code> and <code>--plugin</code>, which append).</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c &#x3C;file></code>, <code>--config=&#x3C;file></code></td>
+<td>Load JSON host configuration file</td>
+</tr>
+<tr>
+<td><code>-p &#x3C;dir></code>, <code>--project=&#x3C;dir></code></td>
+<td>Project directory (default: <code>./cfg</code>); also accepted as a positional argument</td>
+</tr>
+<tr>
+<td><code>-s</code>, <code>--single-threaded</code></td>
+<td>Run all services on one event loop</td>
+</tr>
+<tr>
+<td><code>-l &#x3C;lvl></code>, <code>--log-level=&#x3C;lvl></code></td>
+<td><code>trace|debug|info|warn|error|fatal|off</code> (default: <code>info</code>)</td>
+</tr>
+<tr>
+<td><code>--plugin-dir=&#x3C;dir></code></td>
+<td>Add capsule plugin search directory (repeatable)</td>
+</tr>
+<tr>
+<td><code>--plugin=&#x3C;name></code></td>
+<td>Load capsule plugin by name or path (repeatable)</td>
+</tr>
+<tr>
+<td><code>--mgmt-caps=&#x3C;caps></code></td>
+<td>Management capabilities mask, e.g. <code>core,probe</code> (<code>SIG_MGMT</code>)</td>
+</tr>
+<tr>
+<td><code>--repl</code></td>
+<td>Force-enable interactive management REPL</td>
+</tr>
+<tr>
+<td><code>--no-repl</code></td>
+<td>Disable interactive management REPL</td>
+</tr>
+<tr>
+<td><code>--http</code></td>
+<td>Enable HTTP REST management server (<code>SIG_MGMT_HTTP</code>)</td>
+</tr>
+<tr>
+<td><code>--no-http</code></td>
+<td>Disable HTTP REST management server (<code>SIG_MGMT_HTTP</code>)</td>
+</tr>
+<tr>
+<td><code>--http-bind=&#x3C;ip></code></td>
+<td>HTTP IPv4 bind address, default <code>127.0.0.1</code> (<code>SIG_MGMT_HTTP</code>)</td>
+</tr>
+<tr>
+<td><code>--http-port=&#x3C;port></code></td>
+<td>HTTP TCP port, default <code>8080</code> (<code>SIG_MGMT_HTTP</code>)</td>
+</tr>
+<tr>
+<td><code>-v</code>, <code>--version</code></td>
+<td>Print version and exit</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>Show usage and exit</td>
+</tr>
+</tbody>
+</table>
+<h2 id="siginfo-t-diagnostics"><code>SIGINFO</code> (<code>^T</code>) Diagnostics</h2>
+<p>On macOS and BSD, press <strong><code>Ctrl+T</code></strong> in the terminal running <code>sighost</code> (or send <code>kill -INFO &#x3C;pid></code>) to print runtime diagnostics to <code>stderr</code> via <code>sig_runtime_dump_info()</code>. <code>SIGINT</code> and <code>SIGTERM</code> trigger graceful shutdown.</p> </div> <footer class="sl-flex astro-ivti7hq2"> <div class="meta sl-flex astro-ivti7hq2">   </div> <div class="pagination-links print:hidden astro-vqhpu5pe" dir="ltr"> <a href="/docs/capsules/" rel="prev" class="astro-vqhpu5pe"> <svg aria-hidden="true" class="astro-vqhpu5pe astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg> <span class="astro-vqhpu5pe"> Previous <br class="astro-vqhpu5pe"> <span class="link-title astro-vqhpu5pe">Capsules</span> </span> </a> <a href="/docs/auth/" rel="next" class="astro-vqhpu5pe"> <svg aria-hidden="true" class="astro-vqhpu5pe astro-hkxyce2a" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg> <span class="astro-vqhpu5pe"> Next <br class="astro-vqhpu5pe"> <span class="link-title astro-vqhpu5pe">Authentication</span> </span> </a> </div>   </footer>   </div> </div>   </main> </div> </div>  </div> </div>  </body></html>
